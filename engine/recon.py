@@ -139,10 +139,12 @@ def _mine(text, found_rel, found_abs, base=""):
 
 
 # high-signal secret patterns (subset of the offensive-osint catalog) for JS-bundle scanning
+# Keys drawn from [A-Za-z0-9_-] can hold `_` and end in `-`, where a closing \b does
+# not match; such patterns end on the character class instead.
 SECRET_PATTERNS = [
     ("AWS access key", re.compile(r'\bAKIA[0-9A-Z]{16}\b')),
-    ("Google/Firebase API key", re.compile(r'\bAIza[0-9A-Za-z_\-]{35}\b')),
-    ("Anthropic key", re.compile(r'\bsk-ant-[0-9A-Za-z\-]{20,}\b')),
+    ("Google/Firebase API key", re.compile(r'\bAIza[0-9A-Za-z_\-]{35}(?![0-9A-Za-z_\-])')),
+    ("Anthropic key", re.compile(r'\bsk-ant-[0-9A-Za-z_\-]{20,}')),
     ("OpenAI key", re.compile(r'\bsk-(?:proj-)?[A-Za-z0-9_\-]{20,}T3BlbkFJ[A-Za-z0-9_\-]{20,}\b')),
     ("Slack token", re.compile(r'\bxox[baprs]-[0-9A-Za-z\-]{10,}\b')),
     ("GitHub token", re.compile(r'\bgh[pousr]_[0-9A-Za-z]{36,}\b')),
