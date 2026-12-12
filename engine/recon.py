@@ -895,7 +895,7 @@ def gather_params(scope, log=print, max_items=80):
         base = u.split("?", 1)[0]
         if base.count("://") != 1 or re.search(r'https?:/', urlparse(u).path or ""):
             continue  # skip malformed entries (double-scheme, etc.)
-        for p in parse_qs(urlparse(u).query):
+        for p in parse_qs(urlparse(u).query, keep_blank_values=True):   # "?q=" still names q
             pl = p.lower()
             if pl in PARAM_NOISE or pl.startswith("utm_"):
                 continue
