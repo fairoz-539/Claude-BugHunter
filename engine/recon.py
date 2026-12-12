@@ -201,7 +201,7 @@ def spa_recon(scope, seeds=None, max_js=20, interesting_only=True, log=print):
         _mine(html, found_rel, found_abs, base)
         secrets += scan_secrets(html, final)
         for m in JS_SRC.findall(html):
-            ju = urljoin(base, m)
+            ju = urljoin(final, m)          # relative to the page, not the origin
             if scope.in_scope_host(ju):
                 js_urls.add(ju)
         for fm in FORM_BLOCK.findall(html):
@@ -210,7 +210,7 @@ def spa_recon(scope, seeds=None, max_js=20, interesting_only=True, log=print):
             om = FORM_OPEN.match(fm)
             head, body = (om.group(0), fm[om.end():]) if om else (fm, fm)
             act = FORM_ACTION.search(head)
-            forms.append({"action": urljoin(base, act.group(1)) if act else seed,
+            forms.append({"action": urljoin(final, act.group(1)) if act else final,
                           "params": INPUT_NAME.findall(body)})
 
     for ju in sorted(js_urls)[:max_js]:
