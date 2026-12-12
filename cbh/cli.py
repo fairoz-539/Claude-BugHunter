@@ -720,10 +720,16 @@ _Q3_SCOPE_KEYS = ("scope", "asset", "target", "affected asset", "in scope", "out
 
 
 def _signal_hit(signal, text: str) -> bool:
-    """One triage signal: a compiled pattern searches, a string is a substring."""
+    """One triage signal: a compiled pattern searches, a string matches as whole words.
+
+    As plain substrings, "low" was found in "follow" and "rce" in "source", so
+    ordinary prose answered Q2 and Q6. A plural still counts ("credentials"), and
+    "-" or "_" ends a word ("in-scope", "session_id")."""
     if isinstance(signal, re.Pattern):
         return signal.search(text) is not None
-    return signal.lower() in text
+    sig = signal.lower()
+    end = r"s?(?![a-z0-9])" if sig[-1].isalnum() else ""
+    return re.search(r"(?<![a-z0-9])" + re.escape(sig) + end, text) is not None
 
 
 _Q3_NEGATORS = ("not", "never", "no")
